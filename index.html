@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MASTƐR’s Growth Checklist</title>
+<meta name="claude:search" content="An interactive career-growth checklist for a computer science student with nine goals: AI skill, programming, aptitude, databases, LinkedIn, practical projects, communication, domain exploration and internships. Tick sub-steps, watch the progress ring fill and get encouraging messages. Progress is saved in the browser. Similar to a habit tracker or roadmap to-do list.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#667085;--line:#e4e7ee;--accent:#6c4cf5;--accent2:#12b886;--accent-soft:#efeaff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1017;--card:#171a24;--text:#eef0f6;--muted:#9aa3b5;--line:#272c3a;--accent:#9b85ff;--accent2:#3ddc9f;--accent-soft:#241f3d}}
+:root[data-theme="dark"]{--bg:#0e1017;--card:#171a24;--text:#eef0f6;--muted:#9aa3b5;--line:#272c3a;--accent:#9b85ff;--accent2:#3ddc9f;--accent-soft:#241f3d}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,var(--accent),#4f8cff);color:#fff;border-radius:20px;padding:20px;margin-bottom:18px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.25)}
+.ring .fg{stroke:#fff;transition:stroke-dashoffset .6s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+h1{font-size:20px;margin:0 0 4px}
+#msg{margin:0;font-size:14px;opacity:.95}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.bar button,.reset{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.bar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;transition:border-color .2s}
+.goal.done{border-color:var(--accent2)}
+.head{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;width:100%;background:none;border:0;color:inherit;text-align:left;font:inherit}
+.num{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);font-size:18px}
+.done .num{background:var(--accent2);color:#fff}
+.t{flex:1;min-width:0}.t strong{display:block;font-size:15px}.t small{color:var(--muted)}
+.mini{width:54px;height:6px;background:var(--line);border-radius:9px;overflow:hidden;flex:none}
+.mini i{display:block;height:100%;background:var(--accent2);width:0;transition:width .4s}
+.chev{color:var(--muted);transition:transform .2s}
+.goal.open .chev{transform:rotate(90deg)}
+.body{display:none;padding:0 14px 14px 14px;border-top:1px solid var(--line)}
+.goal.open .body{display:block}
+.tip{font-size:13px;color:var(--muted);margin:10px 0}
+label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14.5px}
+input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;margin:0;display:grid;place-items:center;cursor:pointer;transition:.15s;background:var(--bg)}
+input[type=checkbox]:checked{background:var(--accent2);border-color:var(--accent2)}
+input[type=checkbox]:checked::after{content:"✓";color:#fff;font-size:14px;font-weight:700}
+input:checked+span{text-decoration:line-through;color:var(--muted)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.links a{font-size:13px;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:8px;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+.reset{margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="ring"><svg width="96" height="96" viewBox="0 0 96 96"><circle class="bg" cx="48" cy="48" r="40"/><circle class="fg" id="fg" cx="48" cy="48" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"/></svg><b id="pct">0%</b></div>
+  <div><h1>MASTƐR’s Growth Checklist</h1><p id="msg"></p></div>
+</header>
+<div class="bar" id="filters">
+  <button data-f="all" class="on">All</button><button data-f="todo">In progress</button><button data-f="done">Completed</button>
+</div>
+<div id="list"></div>
+<footer><div id="count"></div><button class="reset" id="reset">Reset progress</button></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const GOALS=[
+{e:"🤖",t:"Master one AI skill",tip:"Pick ONE (ML basics, NLP, or computer vision) and go deep.",s:["Choose your AI skill and write why","Finish one structured course","Build one mini project with it","Publish it on GitHub with a clear README"],l:[["Kaggle Learn","https://www.kaggle.com/learn"],["fast.ai","https://course.fast.ai"]]},
+{e:"💻",t:"Master a programming language",tip:"Consistency beats intensity. Solve a little every day.",s:["Pick your main language (Python / Java / C++)","Revise core concepts and OOP","Solve 50 practice problems","Build a project that uses it end to end"],l:[["LeetCode","https://leetcode.com"],["HackerRank","https://www.hackerrank.com"]]},
+{e:"🧮",t:"Learn aptitude concepts",tip:"Placement tests reward speed. Timed practice is the key.",s:["Quantitative: percentages, ratios, time & work","Logical reasoning and puzzles","Verbal ability and reading","Take 3 full mock tests"],l:[["IndiaBix","https://www.indiabix.com"]]},
+{e:"🗄️",t:"Learn about databases",tip:"SQL is asked in almost every interview.",s:["Learn SQL basics: SELECT, JOIN, GROUP BY","Understand normalization and keys","Try one NoSQL database (MongoDB)","Design a schema for one of your projects"],l:[["SQLBolt","https://sqlbolt.com"],["SQLZoo","https://sqlzoo.net"]]},
+{e:"🔗",t:"Be active on LinkedIn",tip:"Your profile is a 24/7 resume. Show up regularly.",s:["Complete profile with photo, headline and About","Add projects, skills and certifications","Connect with 20 people in your field","Post about something you learned"],l:[["LinkedIn","https://www.linkedin.com"]]},
+{e:"🛠️",t:"Apply what you’ve studied",tip:"Concepts stick when you build with them.",s:["List 3 concepts you learned recently","Turn each into a small hands-on project","Try a CTF or lab for security practice","Document what you built and learned"],l:[["TryHackMe","https://tryhackme.com"],["GitHub","https://github.com"]]},
+{e:"🎤",t:"Build communication skills",tip:"Great ideas need great delivery.",s:["Explain a technical topic aloud for 2 minutes","Record yourself and review it","Do a mock interview with a friend","Present at a club, class or hackathon"],l:[["Toastmasters","https://www.toastmasters.org"]]},
+{e:"🧭",t:"Explore your domain of interest",tip:"Cybersecurity, AI/ML, full-stack… find what excites you.",s:["Shortlist 2–3 domains","Spend one week exploring each","Talk to someone working in that domain","Decide your primary focus"],l:[["roadmap.sh","https://roadmap.sh"]]},
+{e:"🚀",t:"Apply for internships",tip:"You don’t need to be perfect. Apply, learn, repeat.",s:["Update your resume with your best projects","Make a list of 20 target companies","Send 10 applications","Follow up and prepare for interviews"],l:[["Internshala","https://internshala.com"],["LinkedIn Jobs","https://www.linkedin.com/jobs"]]}
+];
+const KEY="master-checklist-v1";
+let st={c:{},o:0},filter="all";
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const total=GOALS.reduce((a,g)=>a+g.s.length,0);
+const gDone=i=>GOALS[i].s.every((_,j)=>st.c[i+"-"+j]);
+const gCount=i=>GOALS[i].s.filter((_,j)=>st.c[i+"-"+j]).length;
+function msg(p,full){
+ if(full)return"🏆 You did it, MASTƐR! Now go land that internship.";
+ if(p===0)return"Every expert started at 0%. Tick your first step today. 🌱";
+ if(p<25)return"Great start! Momentum is building. Keep going. 🔥";
+ if(p<50)return"You’re on a roll. Small steps are adding up! 💪";
+ if(p<75)return"Over halfway there. You’re doing amazing! ⚡";
+ if(p<100)return"So close! The finish line is in sight. 🚀";
+ return"Done!"}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.x);toast.x=setTimeout(()=>e.classList.remove("show"),2600)}
+function render(){
+ const done=Object.values(st.c).filter(Boolean).length,p=Math.round(done/total*100),gd=GOALS.filter((_,i)=>gDone(i)).length;
+ $("pct").textContent=p+"%";$("fg").style.strokeDashoffset=251.3*(1-p/100);
+ $("msg").textContent=msg(p,gd===GOALS.length);
+ $("count").textContent=gd+" of "+GOALS.length+" goals complete · "+done+"/"+total+" steps";
+ const L=$("list");L.innerHTML="";
+ GOALS.forEach((g,i)=>{
+  const d=gDone(i);if(filter==="todo"&&d||filter==="done"&&!d)return;
+  const n=gCount(i),el=document.createElement("div");
+  el.className="goal"+(d?" done":"")+(st.o===i+1?" open":"");
+  el.innerHTML='<button class="head"><span class="num">'+(d?"✓":g.e)+'</span><span class="t"><strong>'+(i+1)+". "+g.t+'</strong><small>'+n+"/"+g.s.length+' steps</small></span><span class="mini"><i style="width:'+n/g.s.length*100+'%"></i></span><span class="chev">›</span></button><div class="body"><p class="tip">💡 '+g.tip+"</p>"+
+  g.s.map((s,j)=>'<label><input type="checkbox" data-k="'+i+"-"+j+'"'+(st.c[i+"-"+j]?" checked":"")+"><span>"+s+"</span></label>").join("")+
+  '<div class="links">'+g.l.map(x=>'<a href="'+x[1]+'" target="_blank" rel="noopener">↗ '+x[0]+"</a>").join("")+"</div></div>";
+  el.querySelector(".head").onclick=()=>{st.o=st.o===i+1?0:i+1;save();render()};
+  el.querySelectorAll("input").forEach(c=>c.onchange=()=>{
+   st.c[c.dataset.k]=c.checked;save();
+   if(c.checked){gDone(i)?toast("🎉 Goal complete: "+g.t+"!"):toast(["Nice one! ✅","Keep it up! 💪","Progress! 🌟"][Math.floor(Math.random()*3)])}
+   render()});
+  L.appendChild(el)});
+ if(!L.children.length)L.innerHTML='<p class="tip" style="text-align:center">Nothing here yet. Keep going! 🌱</p>'}
+$("filters").onclick=e=>{const f=e.target.dataset.f;if(!f)return;filter=f;document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("on",b.dataset.f===f));render()};
+$("reset").onclick=()=>{if($("reset").dataset.s){st={c:{},o:0};save();render();$("reset").textContent="Reset progress";delete $("reset").dataset.s}else{$("reset").dataset.s=1;$("reset").textContent="Tap again to confirm";setTimeout(()=>{$("reset").textContent="Reset progress";delete $("reset").dataset.s},3000)}};
+render();
+</script>
+</body>
+</html>
